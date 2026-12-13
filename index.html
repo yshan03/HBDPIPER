@@ -1692,7 +1692,7 @@ function holoHTML(card){
 }
 
 const holoLive = new Map();
-const holoTilt = {on: false, asked: false, pending: false, blockUntil: 0, g: 0, b: 0, baseG: null, baseB: null};
+const holoTilt = {on: false, asked: false, pending: false, blockUntil: 0, g: 0, b: 0, baseG: null, baseB: null, lastPitch: null, sg: 0, sb: 0, speed: 0};
 let holoFrame = 0, holoLast = 0;
 const holoEase = t => t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
 const holoStep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -1730,10 +1730,18 @@ function holoTick(now){
   let tiltU = 0, tiltV = 0;
   if (holoTilt.baseG !== null) {
 
-    const k = 1 - Math.exp(-dt / 1800);
+
+
+    const ks = 1 - Math.exp(-dt / 120), kv = 1 - Math.exp(-dt / 300);
+    const pg = holoTilt.sg, pb = holoTilt.sb;
+    holoTilt.sg += (holoTilt.g - holoTilt.sg) * ks;
+    holoTilt.sb += (holoTilt.b - holoTilt.sb) * ks;
+    if (dt > 0) holoTilt.speed += (Math.hypot(holoTilt.sg - pg, holoTilt.sb - pb) / dt * 1000 - holoTilt.speed) * kv;
+    const k = holoTilt.speed < 4 ? 1 - Math.exp(-dt / 1800) : 0;
     holoTilt.baseG += (holoTilt.g - holoTilt.baseG) * k;
     holoTilt.baseB += (holoTilt.b - holoTilt.baseB) * k;
-    tiltU = (holoTilt.g - holoTilt.baseG) / 20;
+
+    tiltU = (holoTilt.g - holoTilt.baseG) / (20 * Math.max(.5, Math.abs(Math.cos(holoTilt.sb * Math.PI / 180))));
     tiltV = (holoTilt.b - holoTilt.baseB) / 20;
 
     if (!holoHintDone && Math.hypot(tiltU, tiltV) > .35 && document.getElementById('cardDetail')?.open) holoHintOff();
@@ -1802,9 +1810,16 @@ function holoListenTilt(){
   holoTilt.on = true;
   addEventListener('deviceorientation', event => {
     if (event.beta == null || event.gamma == null) return;
-    holoTilt.g = event.gamma;
-    holoTilt.b = event.beta;
-    if (holoTilt.baseG === null) { holoTilt.baseG = event.gamma; holoTilt.baseB = event.beta; }
+
+
+    const rb = event.beta * Math.PI / 180, rg = event.gamma * Math.PI / 180;
+    const pitch = Math.atan2(Math.sin(rb), Math.cos(rb) * Math.cos(rg)) * 180 / Math.PI;
+    const roll = Math.asin(Math.max(-1, Math.min(1, Math.cos(rb) * Math.sin(rg)))) * 180 / Math.PI;
+    if (holoTilt.lastPitch === null) holoTilt.b = pitch;
+    else holoTilt.b += ((pitch - holoTilt.lastPitch + 540) % 360) - 180;
+    holoTilt.lastPitch = pitch;
+    holoTilt.g = roll;
+    if (holoTilt.baseG === null) { holoTilt.baseG = holoTilt.sg = roll; holoTilt.baseB = holoTilt.sb = holoTilt.b; }
   });
 }
 const holoNeedsPermission = typeof window.DeviceOrientationEvent?.requestPermission === 'function';
