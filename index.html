@@ -35,6 +35,10 @@ h1{font-family:'Jua',sans-serif;font-weight:400;font-size:clamp(26px,7.5vw,40px)
 footer{text-align:center;min-height:var(--footer-h);display:flex;flex-direction:column;align-items:center;gap:10px}
 #hint{color:var(--muted);font-size:15px;opacity:.85;animation:breathe 2s ease-in-out infinite}
 #cardHint:empty{display:none}
+
+#tiltHint{font:inherit;font-size:15px;color:var(--text);background:#ffffff14;border:1px solid #ffffff33;border-radius:999px;padding:8px 16px;margin-top:4px;cursor:pointer;animation:tiltHintIn .5s ease both}
+#tiltHint.ready{background:none;border-color:transparent;cursor:default}
+@keyframes tiltHintIn{from{opacity:0;transform:translateY(-4px)}}
 button{font:inherit;cursor:pointer}
 .primary{background:linear-gradient(135deg,#e0c5ff,#b782ef);border:0;color:#241135;font-family:'Jua';font-size:19px;border-radius:999px;padding:12px 28px;box-shadow:0 6px 24px rgba(170,104,237,.32)}
 @keyframes breathe{50%{opacity:.45}}
@@ -622,6 +626,7 @@ button{font:inherit;cursor:pointer}
   <header>
     <h1 id="title" tabindex="-1" hidden></h1>
     <p class="sub" id="sub"></p>
+    <button class="sub" id="tiltHint" type="button" hidden></button>
   </header>
 
   <div id="table">
@@ -910,7 +915,10 @@ function tear(){
     $('#stack').classList.remove('pre');
     $('#sub').textContent = '';
     $('#title').hidden = true;
-    if (packIdx === 0 && !realMode) $('#cardHint').textContent = 'Tap or swipe the card to see the next one.';
+    if (packIdx === 0 && !realMode) {
+      $('#cardHint').textContent = 'Tap or swipe the card to see the next one.';
+      showTiltHint();
+    }
   }, 1650);
 }
 
@@ -1069,7 +1077,7 @@ $('#table').addEventListener('touchend', event => {
   tableTouch = null;
   event.preventDefault();
 }, {passive: false});
-document.addEventListener('click', () => holoAskTilt(), true);
+document.addEventListener('click', event => { if (!event.target.closest('#tiltHint')) holoAskTilt(); }, true);
 
 function flyAway(el, dir, dy){
   el.style.transform = `translate(${dir*130}vw, ${dy - 60}px) rotate(${dir*35}deg)`;
@@ -1079,6 +1087,7 @@ function flyAway(el, dir, dy){
   holoLive.delete(el.querySelector('.holo'));
   stackEls.shift();
   $('#cardHint').textContent = '';
+  $('#tiltHint').hidden = true;
   setTimeout(() => el.remove(), 500);
   if (stackEls.length) {
     stackEls.forEach((s, i) => { const o = Math.min(i, 3); s.style.left = o*2+'px'; s.style.top = o*3+'px'; });
@@ -1776,11 +1785,25 @@ function holoListenTilt(){
   });
 }
 const holoNeedsPermission = typeof window.DeviceOrientationEvent?.requestPermission === 'function';
-function holoAskTilt(){
+
+
+function showTiltHint(){
+  const hint = $('#tiltHint');
+  if (!matchMedia('(pointer: coarse)').matches) return;
+  const update = () => {
+    const ready = !holoNeedsPermission || holoTilt.on;
+    hint.classList.toggle('ready', ready);
+    hint.textContent = ready ? 'Tilt your phone to make the cards shine ✨' : 'Tap here, then tilt your phone ✨';
+  };
+  update();
+  hint.hidden = false;
+  hint.onclick = () => { holoAskTilt(() => { if (!hint.hidden) update(); }); };
+}
+function holoAskTilt(onGranted){
   if (!holoNeedsPermission || holoTilt.asked) return;
   holoTilt.asked = true;
 
-  DeviceOrientationEvent.requestPermission().then(answer => { if (answer === 'granted') holoListenTilt(); }, () => { holoTilt.asked = false; });
+  DeviceOrientationEvent.requestPermission().then(answer => { if (answer === 'granted') { holoListenTilt(); onGranted?.(); } }, () => { holoTilt.asked = false; });
 }
 if (!holoNeedsPermission) holoListenTilt();
 
