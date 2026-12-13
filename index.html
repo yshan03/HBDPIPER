@@ -155,9 +155,9 @@ button{font:inherit;cursor:pointer}
 #pack.collector .pack-top{--pack-image-y:0%;height:calc(var(--tear)*1%)}
 #pack.collector .pack-body{--pack-image-y:100%;top:calc(var(--tear)*1%)}
 #pack.collector .tearline{top:calc(var(--tear)*1%);left:3%;right:3%}
-#pack.collector:not(.actual) .tearline{border-top-color:transparent}
 
-#pack.collector:not(.actual) .tearprog{display:none}
+#pack.collector .tearline{border-top-color:transparent}
+#pack.collector .tearprog{display:none}
 #pack.collector .pack-top.fly{transform:translate(30%,-700%) rotate(16deg)!important}
 #pack.collector .pack-top.fly.swipe-left{transform:translate(-30%,-700%) rotate(-16deg)!important}
 #pack.collector.arriving:not(.opened){animation:pack-reveal .45s ease-out}
