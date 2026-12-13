@@ -881,8 +881,6 @@ function preloadPack(index){
     }
   };
   pack.addEventListener('pointerup', end); pack.addEventListener('pointercancel', end);
-
-  pack.addEventListener('touchend', () => { if (revealed && torn) holoAskTilt(); });
 })();
 
 function tear(){
@@ -1058,10 +1056,20 @@ function bindTop(){
 
 
 
+let tableTouch = null;
+$('#table').addEventListener('touchstart', event => {
+  tableTouch = event.touches.length === 1 ? event.touches[0] : null;
+}, {passive: true});
 $('#table').addEventListener('touchend', event => {
   if (event.target.closest('#pack') || event.touches.length || event.changedTouches.length !== 1) return;
+
+
+  const end = event.changedTouches[0];
+  if (tableTouch && Math.hypot(end.clientX - tableTouch.clientX, end.clientY - tableTouch.clientY) < 12) holoAskTilt();
+  tableTouch = null;
   event.preventDefault();
 }, {passive: false});
+document.addEventListener('click', () => holoAskTilt(), true);
 
 function flyAway(el, dir, dy){
   el.style.transform = `translate(${dir*130}vw, ${dy - 60}px) rotate(${dir*35}deg)`;
@@ -1771,7 +1779,8 @@ const holoNeedsPermission = typeof window.DeviceOrientationEvent?.requestPermiss
 function holoAskTilt(){
   if (!holoNeedsPermission || holoTilt.asked) return;
   holoTilt.asked = true;
-  DeviceOrientationEvent.requestPermission().then(answer => { if (answer === 'granted') holoListenTilt(); }, () => {});
+
+  DeviceOrientationEvent.requestPermission().then(answer => { if (answer === 'granted') holoListenTilt(); }, () => { holoTilt.asked = false; });
 }
 if (!holoNeedsPermission) holoListenTilt();
 
