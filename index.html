@@ -157,8 +157,8 @@ button{font:inherit;cursor:pointer}
 
 #stack.rise{opacity:1;transform:translateY(calc(var(--pack-h)*-.5 + var(--card-h)*var(--rise-s,.9)*.18)) scale(var(--rise-s,.9))}
 #stack.settle{transform:none;z-index:3;touch-action:none}
-.card{position:absolute;inset:0;perspective:1200px;touch-action:none;cursor:pointer;font-size:calc(var(--card-w)/14);transition:transform .45s cubic-bezier(.2,.7,.3,1),opacity .45s}
-.face{position:absolute;inset:0;border-radius:4.5%/3.2%;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 12px 30px rgba(0,0,0,.5)}
+.card{position:absolute;inset:0;touch-action:none;cursor:pointer;font-size:calc(var(--card-w)/14);transition:transform .45s cubic-bezier(.2,.7,.3,1),opacity .45s}
+.face{position:absolute;inset:0;border-radius:4.5%/3.2%;overflow:hidden;box-shadow:0 12px 30px rgba(0,0,0,.5)}
 .face.loading{background:#2a2235}
 .face img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
 .face img.reference-image{position:absolute;object-fit:fill}
@@ -172,7 +172,7 @@ button{font:inherit;cursor:pointer}
 
 .face:has(> .holo){isolation:isolate}
 
-.face:has(> .holo) > img{will-change:transform;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+#detailRotor .face{backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .holo{position:absolute;inset:0;pointer-events:none;
   --hx:50%;--hy:50%;--bx:50%;--by:50%;--hp:.07;--hs:.05;--hg:0;--hm:.14;--hh:0deg;--hw:0;--he:0;--he-hue:0deg;
 
@@ -219,6 +219,9 @@ button{font:inherit;cursor:pointer}
 
 .holo.salamence .h-bands{mix-blend-mode:hard-light;opacity:calc(var(--hp) * .5)}
 .holo.salamence .h-foil{background-image:var(--h-brush-grey),var(--h-bands);mix-blend-mode:hard-light;filter:saturate(1.2);opacity:calc(var(--hp) * .4)}
+
+.holo:not(.salamence) .h-foil{-webkit-mask-image:none;mask-image:none}
+.holo:not(.salamence) .h-foil::after{content:"";position:absolute;inset:0;background:linear-gradient(#000 50%,transparent 66%)}
 
 
 .holo.pikachu{--ha:calc(var(--hh) * 2.2 + 20deg);
@@ -434,7 +437,7 @@ button{font:inherit;cursor:pointer}
 .torn-back{--paper:url("work/cards/5-2/scratch-back.svg")}
 .torn-front,.torn-back{position:absolute;inset:0;
   -webkit-mask:var(--paper) center/100% 100% no-repeat;mask:var(--paper) center/100% 100% no-repeat}
-.torn-front > img,.torn-back > img{will-change:transform;object-fit:fill}
+.torn-front > img,.torn-back > img{object-fit:fill}
 .torn-back .holo::before{content:"";position:absolute;inset:0;background:url("work/cards/5-2/scratch-paper.svg") center/100% 100% no-repeat}
 .holo.c5-2::after,.torn-back .holo::after{
   content:"";position:absolute;inset:0;
@@ -448,7 +451,7 @@ button{font:inherit;cursor:pointer}
   background-image:repeating-linear-gradient(49deg,#7645d3 0%,#c186ff 5%,#faeaff 9%,#dea7ff 12%,#7645d3 20%)}
 .holo.sheen .h-wash,.holo.sheen .h-glare{-webkit-mask:var(--h-card-area) 0 0/100% 100% no-repeat;mask:var(--h-card-area) 0 0/100% 100% no-repeat}
 
-.holo.back-stars{--bs-star:url("work/card-plan/card-back-stars.svg?v=1");--bs-glow:url("work/card-plan/card-back-stars-glow.svg?v=1");
+.holo.back-stars{--bs-star:url("work/card-plan/card-back-stars.webp?v=1");--bs-glow:url("work/card-plan/card-back-stars-glow.webp?v=1");
   --bs-light:radial-gradient(circle at var(--hx) var(--hy),#000 0,#000 26%,rgba(0,0,0,.62) 55%,rgba(0,0,0,.38) 85%)}
 .holo.back-stars i{-webkit-mask-size:100% 100%,100% 100%;-webkit-mask-repeat:no-repeat;-webkit-mask-composite:source-in;
   mask-size:100% 100%,100% 100%;mask-repeat:no-repeat;mask-composite:intersect}
@@ -469,7 +472,7 @@ button{font:inherit;cursor:pointer}
 .holo:is(.c1-2,.c3-1,.c4-2,.counter-back)::after{
   background:var(--light,none) center/100% 100% no-repeat;opacity:var(--he)}
 
-.holo.c1-2{--print:url("work/cards/1-2/frost-memory.svg")}
+.holo.c1-2{--print:url("work/cards/1-2/frost-memory.webp")}
 .holo.c1-2::before{opacity:var(--memory,0);z-index:1}
 .holo.counter-back::before{z-index:1}
 .holo.c1-2::after{
@@ -485,7 +488,7 @@ button{font:inherit;cursor:pointer}
   -webkit-mask:var(--gold) center/100% 100%;mask:var(--gold) center/100% 100%;
   background:radial-gradient(circle closest-side at 24% 47%,#ffc159 0%,#ffffd9 var(--reach,0%),#ffb537 calc(var(--reach,0%) + 24%),transparent calc(var(--reach,0%) + 42%));
   opacity:calc(.84 * var(--hs));z-index:2}
-.holo.c4-2{--print:url("work/cards/4-2/spirit-mirror.svg");--light:url("work/cards/4-2/spirit-trails.svg")}
+.holo.c4-2{--print:url("work/cards/4-2/spirit-mirror.webp");--light:url("work/cards/4-2/spirit-trails.webp")}
 .holo.c4-2::before{opacity:var(--ghost,0);transform:translateX(var(--drift,0%))}
 .holo.c4-2::after{opacity:var(--spiral,0);transform:rotate(var(--curl,0deg));transform-origin:50% 64%}
 
@@ -1620,7 +1623,7 @@ const backEffects = {
 };
 function webBackHTML(card){
   return paperHTML(card, 'back',
-    '<img src="work/card-plan/card-back.svg?v=freckles-2" alt="Purple card back with a red and cream ball and birthday decorations">'
+    '<img src="work/card-plan/card-back.webp?v=freckles-2" alt="Purple card back with a red and cream ball and birthday decorations">'
     + `<div class="holo back-stars ${backEffects[card.holo] || ''}" aria-hidden="true"><i class="h-bs-glow"></i><i class="h-bs-color"></i><i class="h-bs-core"></i></div>`);
 }
 
@@ -1780,7 +1783,7 @@ CONFIG.packs.forEach((pack, packIndex) => {
     const folder = `work/cards/${slot}`;
     card.name = showOriginalFaces ? name : englishName;
     const version = frontVersions[slot] || 'crayon-19-sunset';
-    card.img ??= `${folder}/block-layout.svg?v=${version}`;
+    card.img ??= `${folder}/block-layout.webp?v=${version}`;
     if (HOLO_KINDS[slot]) card.holo = HOLO_KINDS[slot];
     if (!card.photo) {
       card.photo = `work/actual-cards/${slot}.webp`;
