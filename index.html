@@ -1039,6 +1039,9 @@ function bindTop(){
 
   stack.onpointerdown = e => {
     if (drag || !e.isPrimary || e.button !== 0 || !stack.classList.contains('settle') || !summaryBtn.hidden) return;
+
+
+    if (holoTilt.pending || performance.now() < holoTilt.blockUntil) return;
     stack.setPointerCapture(e.pointerId);
     const listeners = new AbortController();
     drag = {pointerId: e.pointerId, x: e.clientX, y: e.clientY, furthest: {dx: 0, dy: 0, distance: 0}, last: {dx: 0, dy: 0, distance: 0}, listeners};
@@ -1077,7 +1080,8 @@ $('#table').addEventListener('touchstart', event => {
   tableTouch = event.touches.length === 1 ? event.touches[0] : null;
 }, {passive: true});
 $('#table').addEventListener('touchend', event => {
-  if (event.target.closest('#pack') || event.touches.length || event.changedTouches.length !== 1) return;
+  if (event.target.closest('#pack, #tiltHint') || event.touches.length || event.changedTouches.length !== 1) return;
+
 
 
   const end = event.changedTouches[0];
@@ -1677,7 +1681,7 @@ function holoHTML(card){
 }
 
 const holoLive = new Map();
-const holoTilt = {on: false, asked: false, g: 0, b: 0, baseG: null, baseB: null};
+const holoTilt = {on: false, asked: false, pending: false, blockUntil: 0, g: 0, b: 0, baseG: null, baseB: null};
 let holoFrame = 0, holoLast = 0;
 const holoEase = t => t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
 const holoStep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -1811,7 +1815,12 @@ function holoAskTilt(onGranted){
   if (!holoNeedsPermission || holoTilt.asked) return;
   holoTilt.asked = true;
 
-  DeviceOrientationEvent.requestPermission().then(answer => { if (answer === 'granted') { holoListenTilt(); onGranted?.(); } }, () => { holoTilt.asked = false; });
+  holoTilt.pending = true;
+  const settled = () => { holoTilt.pending = false; holoTilt.blockUntil = performance.now() + 700; };
+  DeviceOrientationEvent.requestPermission().then(answer => {
+    settled();
+    if (answer === 'granted') { holoListenTilt(); onGranted?.(); }
+  }, () => { settled(); holoTilt.asked = false; });
 }
 if (!holoNeedsPermission) holoListenTilt();
 
