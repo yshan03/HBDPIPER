@@ -37,15 +37,15 @@ footer{text-align:center;min-height:var(--footer-h);display:flex;flex-direction:
 #cardHint:empty{display:none}
 
 #tiltHint,#cardHint{position:absolute;left:50%;width:max-content;max-width:calc(100vw - 32px);text-align:center;transform:translateX(-50%);z-index:4}
-#tiltHint{bottom:calc(50% + var(--card-h)/2 + 18px)}
+#tiltHint{bottom:calc(50% + var(--card-h)/2 + 30px)}
 
 #sub,#hint{position:absolute;left:50%;width:max-content;max-width:calc(100vw - 32px);text-align:center;translate:-50% 0;z-index:4}
 #sub{bottom:calc(50% + var(--intro-h)/2 + 30px)}
 #hint{top:calc(50% + var(--intro-h)/2 + 26px)}
-#cardHint{top:calc(50% + var(--card-h)/2 + 18px)}
+#cardHint{top:calc(50% + var(--card-h)/2 + 26px)}
 
 #tiltHint{font:inherit;font-size:15px;color:var(--text);background:#ffffff14;border:1px solid #ffffff33;border-radius:999px;padding:8px 16px;cursor:pointer;animation:tiltHintIn .5s ease both}
-#tiltHint.ready{background:none;border-color:transparent;cursor:default}
+#tiltHint.ready{background:none;border-color:transparent;padding-block:0;transform:translate(-50%,6px);cursor:default}
 @keyframes tiltHintIn{from{opacity:0}}
 button{font:inherit;cursor:pointer}
 .primary{background:linear-gradient(135deg,#e0c5ff,#b782ef);border:0;color:#241135;font-family:'Jua';font-size:19px;border-radius:999px;padding:12px 28px;box-shadow:0 6px 24px rgba(170,104,237,.32)}
