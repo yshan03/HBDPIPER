@@ -1028,6 +1028,12 @@ function bindTop(){
     finishDrag();
     const isTap = allowTap && furthest.distance < 12;
     const SWIPE = 70;
+
+
+    if (isTap && tiltHintAsking()) {
+      el.style.transform = '';
+      return;
+    }
     const isSwipe = end.distance > SWIPE;
     if (isTap || isSwipe) {
       const {dx, dy} = end;
@@ -1799,17 +1805,23 @@ function holoListenTilt(){
 const holoNeedsPermission = typeof window.DeviceOrientationEvent?.requestPermission === 'function';
 
 
+function tiltHintAsking(){
+  const hint = $('#tiltHint');
+  return !hint.hidden && !hint.classList.contains('ready');
+}
+let updateTiltHint = () => {};
 function showTiltHint(){
   const hint = $('#tiltHint');
   if (!matchMedia('(pointer: coarse)').matches) return;
-  const update = () => {
+  const update = updateTiltHint = () => {
+    if (hint.hidden) return;
     const ready = !holoNeedsPermission || holoTilt.on;
     hint.classList.toggle('ready', ready);
     hint.textContent = ready ? 'Tilt your phone to make the cards shine ✨' : 'Tap here, then tilt your phone ✨';
   };
-  update();
   hint.hidden = false;
-  hint.onclick = () => { holoAskTilt(() => { if (!hint.hidden) update(); }); };
+  update();
+  hint.onclick = () => holoAskTilt();
 }
 function holoAskTilt(onGranted){
   if (!holoNeedsPermission || holoTilt.asked) return;
@@ -1819,7 +1831,7 @@ function holoAskTilt(onGranted){
   const settled = () => { holoTilt.pending = false; holoTilt.blockUntil = performance.now() + 700; };
   DeviceOrientationEvent.requestPermission().then(answer => {
     settled();
-    if (answer === 'granted') { holoListenTilt(); onGranted?.(); }
+    if (answer === 'granted') { holoListenTilt(); updateTiltHint(); onGranted?.(); }
   }, () => { settled(); holoTilt.asked = false; });
 }
 if (!holoNeedsPermission) holoListenTilt();
