@@ -22,6 +22,7 @@
 html,body{margin:0;height:100%}
 html{-webkit-tap-highlight-color:transparent}
 img{-webkit-user-drag:none}
+html{touch-action:manipulation}
 body{min-height:100dvh;background:var(--page-bg);color:var(--text);font-family:'Noto Sans KR',sans-serif;overflow:hidden;touch-action:manipulation}
 #app{--footer-h:70px;position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 28px) 16px calc(env(safe-area-inset-bottom) + 24px)}
 header{text-align:center;min-height:84px}
@@ -173,6 +174,8 @@ button{font:inherit;cursor:pointer}
 .face:has(> .holo){isolation:isolate}
 
 #detailRotor .face{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+
+#stack .card{will-change:transform}
 .holo{position:absolute;inset:0;pointer-events:none;
   --hx:50%;--hy:50%;--bx:50%;--by:50%;--hp:.07;--hs:.05;--hg:0;--hm:.14;--hh:0deg;--hw:0;--he:0;--he-hue:0deg;
 
@@ -1005,14 +1008,15 @@ function bindTop(){
   }
 
 
+
   function settleDrag(end, allowTap){
     const {furthest} = drag;
     finishDrag();
     const isTap = allowTap && furthest.distance < 12;
     const SWIPE = 70;
-    const isSwipe = furthest.distance > SWIPE;
+    const isSwipe = end.distance > SWIPE;
     if (isTap || isSwipe) {
-      const {dx, dy} = isSwipe && end.distance <= SWIPE ? furthest : end;
+      const {dx, dy} = end;
       flyAway(el, dx === 0 ? -1 : Math.sign(dx), dy);
     } else {
       el.style.transform = '';
@@ -1050,6 +1054,14 @@ function bindTop(){
     }
   };
 }
+
+
+
+
+$('#table').addEventListener('touchend', event => {
+  if (event.target.closest('#pack') || event.touches.length || event.changedTouches.length !== 1) return;
+  event.preventDefault();
+}, {passive: false});
 
 function flyAway(el, dir, dy){
   el.style.transform = `translate(${dir*130}vw, ${dy - 60}px) rotate(${dir*35}deg)`;
