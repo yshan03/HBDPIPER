@@ -72,6 +72,10 @@ async function prize(face,ctx){
   const hint=svg('g',{},layer);
   svg('rect',{x:-219,y:-299,width:438,height:598,rx:40,fill:'#ffeb9c'},hint);
   draw(hint,back);
+
+
+
+  hint.style.display=spark.style.display='none';
   const dim=svg('rect',{width:400,height:559,rx:18,fill:'#20132e',opacity:0},layer);
   const deck=svg('g',{},layer);
   deck.style.display='none';
