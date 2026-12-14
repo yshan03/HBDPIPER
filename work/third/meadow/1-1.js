@@ -14,7 +14,15 @@ export async function mount(face,ctx) {
   const shade=svg('ellipse',{cx:172,cy:203,rx:68,ry:5,fill:'#594655',opacity:.17},view);
   const puff=svg('image',{x:76,y:0,width:204,height:212,href:data(character)},view);
   const glasses=mark(card.querySelector('.piper-mark[data-kind="glasses-clear"]'),view.parentNode);
+
+
+  const stamp=card.querySelector('.birthday-mark'),outline=stamp?.querySelector('path');
+  const reserve=svg('svg',{viewBox:'0 0 400 559',preserveAspectRatio:'none'});
+  if(outline)svg('path',{d:outline.getAttribute('d'),stroke:'black','stroke-width':4,'stroke-linejoin':'round',
+    transform:'translate(4.301 6.011) scale(.97849) '+(stamp.getAttribute('transform')||'')},reserve);
+  const clear='url("'+data(reserve)+'")';
   await baseLayer(img,card,layer);
+  face.querySelector('.holo')?.style.setProperty('--h-sh-body',clear);
 
   const petals=Array.from({length:8},(_,i)=>svg('ellipse',{rx:3.8,ry:2,fill:['#ffa5ae','#fff2ad','#e5beff'][i%3],opacity:0},view));
   let x=172,y=107,vx=0,vy=0,flatX=0,flatY=0,wear=0,down=false,age=1,origin=0;

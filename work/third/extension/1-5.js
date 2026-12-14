@@ -1,15 +1,62 @@
-import {read,stage,svg,piece,seconds,ramp,uid} from '../paper/pieces.js';
+import {read,stage,svg,piece,seconds,ramp} from '../paper/pieces.js';
+
+
+
+
+
+const W=340,H=211;
+let prints;
+
+function load(src){
+  const img=new Image();
+  img.src=src;
+  return img.decode().then(()=>img);
+}
+function canvasOf(source,width,height){
+  const c=document.createElement('canvas');
+  c.width=Math.round(width);c.height=Math.round(height);
+  const g=c.getContext('2d');
+  g.imageSmoothingQuality='high';
+  g.drawImage(source,0,0,c.width,c.height);
+  return c;
+}
+const address=canvas=>new Promise((done,fail)=>
+  canvas.toBlob(b=>b?done(URL.createObjectURL(b)):fail(Error('bitmap')),'image/png'));
+
+async function bitmaps(art,parts){
+  const sheet=nodes=>{
+    const holder=svg('svg',{});
+    return load(piece(art,nodes,holder).getAttribute('href'));
+  };
+  const [fields,actor,shade]=await Promise.all([sheet(parts.slice(1,7)),sheet(parts.slice(7,20)),sheet([parts[20]])]);
+
+  const sharp=canvasOf(fields,W*3,H*3);
+
+  let soft=canvasOf(sharp,W*1.5,H*1.5);
+  soft=canvasOf(soft,W*.6,H*.6);
+  soft=canvasOf(soft,W*1.5,H*1.5);
+  return Promise.all([sharp,soft,canvasOf(actor,W*5,H*5),canvasOf(shade,W*3,H*3)].map(address));
+}
 
 export async function mount(face,ctx){
   const {art}=await read('1-5');
   const {layer,view}=stage(art);
   const parts=[...art.children];
   if(!parts[16]?.getAttribute('d')?.startsWith('M132,131'))throw Error('1-5 원화 레이어를 확인해 줘.');
-  const id=uid()+'focus',defs=svg('defs',{},view);
-  const blur=svg('feGaussianBlur',{stdDeviation:0},svg('filter',{id},defs));
-  const fields=piece(art,parts.slice(1,7),view);
-  const actor=piece(art,parts.slice(7,20),view);
-  piece(art,[parts[20]],view).style.mixBlendMode='multiply';
+  let hrefs;
+  try{
+    hrefs=await (prints??=bitmaps(art,parts));
+  }catch(e){
+
+    prints=null;
+    hrefs=[parts.slice(1,7),null,parts.slice(7,20),[parts[20]]].map(nodes=>nodes&&piece(art,nodes,svg('svg',{})).getAttribute('href'));
+  }
+  const print=href=>svg('image',{width:W,height:H,href},view);
+  const fields=print(hrefs[0]);
+  const haze=hrefs[1]?print(hrefs[1]):null;
+  haze?.setAttribute('opacity',0);
+  const actor=print(hrefs[2]);
+  print(hrefs[3]).style.mixBlendMode='multiply';
   layer.style.opacity=0;
   face.insertBefore(layer,face.querySelector('.holo'));
   let near=0;
@@ -22,13 +69,11 @@ export async function mount(face,ctx){
     const size=1+1.35*near;
     const bounce=ctx.reduced?0:Math.sin(near*Math.PI*3)*Math.sin(near*Math.PI)*6;
     actor.setAttribute('transform',`translate(${168+2*near} ${119-19*near-bounce}) scale(${size}) translate(-168 -119)`);
-    if(near>0){
-      fields.setAttribute('filter','url(#'+id+')');
-      blur.setAttribute('stdDeviation',near*2.2);
-      fields.setAttribute('transform',`translate(170 105) scale(${1+.09*near}) translate(-170 -105)`);
-    }else{
-      fields.removeAttribute('filter');
-      fields.removeAttribute('transform');
+    const spread=near>0?`translate(170 105) scale(${1+.09*near}) translate(-170 -105)`:'';
+    fields.setAttribute('transform',spread);
+    if(haze){
+      haze.setAttribute('transform',spread);
+      haze.setAttribute('opacity',ramp(0,.85,near));
     }
   };
 }
