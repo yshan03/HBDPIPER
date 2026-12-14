@@ -317,15 +317,13 @@ button{font:inherit;cursor:pointer}
 .holo.lightning{--en-a:#4be830;--en-b:#ff8a1c;--en-c:#ffe838;--en-d:#a8f02a;--en-e:#ffb52a;--en-lift:.42}
 
 .holo.lightning .h-en-lift{mix-blend-mode:multiply}
-.holo.lightning .h-en-tint{mix-blend-mode:multiply;opacity:calc(var(--hp) * var(--en-tint) * .55)}
-.holo.lightning .h-en-tint.orb{opacity:calc(var(--hp) * var(--en-tint) * .4)}
 .holo.psychic{--en-a:#ff4fbf;--en-b:#4a7dff;--en-c:#b56bff;--en-d:#ff8ad8;--en-e:#6ec4ff}
 .holo.darkness{--en-a:#2fe6ff;--en-b:#35eda2;--en-c:#7d6bff;--en-d:#58a8ff;--en-e:#c08bff;--en-lift:.9}
 .holo .h-en-tint{--en-clouds:radial-gradient(62% 46% at var(--hx) var(--hy),var(--en-a) 0,transparent 100%),
     radial-gradient(70% 52% at calc(100% - var(--hx)) calc(100% - var(--hy)),var(--en-b) 0,transparent 100%),
     radial-gradient(56% 40% at calc(100% - var(--hx)) var(--hy),var(--en-c) 0,transparent 100%),
     linear-gradient(118deg,var(--en-d),var(--en-c) 22%,var(--en-e) 40%,var(--en-a) 58%,var(--en-b) 78%,var(--en-d)) var(--bx) var(--by)/260% 260%;
-  background:var(--en-clouds);mix-blend-mode:overlay;opacity:calc(var(--hp) * var(--en-tint));-webkit-mask:var(--h-en-art) 0 0/100% 100% no-repeat;mask:var(--h-en-art) 0 0/100% 100% no-repeat}
+  background:var(--en-clouds);mix-blend-mode:color;opacity:calc(var(--hp) * var(--en-tint));-webkit-mask:var(--h-en-art) 0 0/100% 100% no-repeat;mask:var(--h-en-art) 0 0/100% 100% no-repeat}
 
 .holo .h-en-tint.orb{--en-clouds:radial-gradient(62% 46% at calc(100% - var(--hx)) var(--hy),var(--en-a) 0,transparent 100%),
     radial-gradient(70% 52% at var(--hx) calc(100% - var(--hy)),var(--en-b) 0,transparent 100%),
@@ -341,9 +339,7 @@ button{font:inherit;cursor:pointer}
 .holo .h-en-frame{background:repeating-linear-gradient(118deg,transparent 0,rgba(255,255,255,.9) 9%,rgba(214,236,255,.75) 13%,transparent 22%,transparent 34%) var(--bx) var(--by)/260% 260%;
   mix-blend-mode:overlay;opacity:var(--hm);-webkit-mask:var(--h-en-frame) 0 0/100% 100% no-repeat;mask:var(--h-en-frame) 0 0/100% 100% no-repeat}
 
-.holo.energy .h-wash{opacity:calc(var(--hw) * .27)}
-.holo.energy .h-glare{opacity:calc(var(--hg) * .36)}
-.holo.energy .h-en-grain{opacity:calc(var(--hs) * .4)}
+.holo.energy .h-wash{opacity:calc(var(--hw) * .7)}
 .holo.energy .h-wash,.holo.energy .h-glare{-webkit-mask:var(--h-card-area) 0 0/100% 100% no-repeat;mask:var(--h-card-area) 0 0/100% 100% no-repeat}
 
 .holo.foil{
