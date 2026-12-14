@@ -717,6 +717,8 @@ button{font:inherit;cursor:pointer}
   <small id="sign"></small>
 </div>
 
+<style>@font-face{font-family:PiperHand;src:url("work/card-plan/fonts/patrick-hand-latin.woff2") format("woff2");font-display:swap}</style>
+<script src="work/third/start.js"></script>
 <script src="work/edition/effects.js?v=2"></script>
 <script>
 
@@ -1041,7 +1043,7 @@ function bindTop(){
 
 
   function settleDrag(end, allowTap){
-    const {furthest} = drag;
+    const {furthest,x:startX,y:startY} = drag;
     finishDrag();
     const isTap = allowTap && furthest.distance < 12;
     const SWIPE = 70;
@@ -1050,6 +1052,11 @@ function bindTop(){
     if (isTap && tiltHintAsking()) {
       el.style.transform = '';
       return;
+    }
+    if(isTap && holoLive.get(holo)?.gesture?.tap){
+      el.style.transform='';
+      const r=stack.getBoundingClientRect();
+      if(holoLive.get(holo).gesture.tap({x:(startX-r.left)/r.width,y:(startY-r.top)/r.height}))return;
     }
     const isSwipe = end.distance > SWIPE;
     if (isTap || isSwipe) {
@@ -1225,6 +1232,7 @@ let cardExtraction;
 function openBinderCard(button, card, face){
   if (!binderHintDone) { binderHintDone = true; $('#binderHint').classList.add('done'); }
   const source = button.getBoundingClientRect();
+  $('#detailFace').style.overflow='';
   $('#detailFace').innerHTML = face;
   const detailHolo = $('#detailFace .holo');
   if (detailHolo) holoWake(detailHolo, true);
@@ -1316,6 +1324,21 @@ for (const type of ['gesturestart', 'gesturechange']) {
   cardDetail.addEventListener(type, event => event.preventDefault());
 }
 
+
+function printPoint(event){
+  const r=detailCard.getBoundingClientRect();
+  const a=detailPitch*Math.PI/180,b=detailYaw*Math.PI/180;
+  const cx=Math.cos(a),sx=Math.sin(a),cy=Math.cos(b),sy=Math.sin(b);
+  if(Math.abs(cx*cy)<.22)return null;
+  const x=event.clientX-r.left-r.width/2,y=event.clientY-r.top-r.height/2;
+  const z=650*cx*cy,k=z/(z-sy*x+sx*cy*y);
+  const px=x*k/cy,py=(y*k-sx*sy*px)/cx;
+  const back=cx*cy<0;
+  return {x:.5+(back?-px:px)/r.width,y:.5+py/r.height,back};
+}
+function releaseCake(){
+  detailDrag?.cake?.wipe({down:false});
+}
 cardDetail.onpointerdown = event => {
   if (event.target.closest('#backToCards')) return;
   if (event.pointerType === 'mouse' && event.button !== 0) return;
@@ -1323,6 +1346,7 @@ cardDetail.onpointerdown = event => {
   try { cardDetail.setPointerCapture(event.pointerId); } catch {}
   if (detailPointers.size === 2) {
     const [a, b] = [...detailPointers.values()];
+    releaseCake();
     detailDrag = null;
     detailPinch = {dist: Math.hypot(a.x - b.x, a.y - b.y), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2};
     return;
@@ -1332,7 +1356,19 @@ cardDetail.onpointerdown = event => {
   if (now - detailLastTap < 300) { resetDetailZoom(); detailLastTap = 0; return; }
   detailLastTap = now;
   if (!detailIsZoomed() && !detailCard.contains(event.target)) return;
-  detailDrag = {id: event.pointerId, x: event.clientX, y: event.clientY};
+  detailDrag = {id: event.pointerId, x: event.clientX, y: event.clientY,startX:event.clientX,startY:event.clientY};
+  if(detailIsZoomed())return;
+  const point=printPoint(event);
+  if(!point)return;
+  const active=holoLive.get($(point.back?'#detailBack .holo':'#detailFace .holo'))?.gesture;
+  if(active?.onCake?.(point)){
+    detailDrag.cake=active;
+    active.wipe({...point,down:true});
+    detailLastTap=0;
+  }else if(active?.tap){
+    detailDrag.tap=active.tap;
+    detailDrag.point=point;
+  }
 };
 cardDetail.onpointermove = event => {
   if (!detailPointers.has(event.pointerId)) return;
@@ -1348,6 +1384,15 @@ cardDetail.onpointermove = event => {
     return;
   }
   if (event.pointerId !== detailDrag?.id) return;
+  if(detailDrag.cake){
+    const p=printPoint(event);
+    if(p)detailDrag.cake.wipe({...p,down:true});
+    return;
+  }
+  if(detailDrag.tap){
+    if(Math.hypot(event.clientX-detailDrag.startX,event.clientY-detailDrag.startY)<7)return;
+    detailDrag.tap=null;
+  }
   const dx = event.clientX - detailDrag.x, dy = event.clientY - detailDrag.y;
   detailDrag.x = event.clientX;
   detailDrag.y = event.clientY;
@@ -1364,7 +1409,12 @@ cardDetail.onpointermove = event => {
 function endDetailPointer(event){
   detailPointers.delete(event.pointerId);
   if (detailPointers.size < 2 && detailPinch) { detailPinch = null; snapDetailZoom(); }
-  if (event.pointerId === detailDrag?.id) detailDrag = null;
+  if(event.pointerId===detailDrag?.id){
+    releaseCake();
+    if(event.type==='pointerup'&&detailDrag.tap&&Math.hypot(event.clientX-detailDrag.startX,event.clientY-detailDrag.startY)<7
+        &&detailDrag.tap(detailDrag.point))detailLastTap=0;
+    detailDrag=null;
+  }
 }
 cardDetail.onpointerup = cardDetail.onpointercancel = cardDetail.onlostpointercapture = endDetailPointer;
 cardDetail.onclose = () => {
@@ -1731,6 +1781,14 @@ function holoWake(holo, detail = false){
     const initial = {detail, push:[0,0], sweep:null, u:0, v:0, glow:0, paint:''};
     holoLive.set(holo, initial);
     window.mountEdition?.(holo, initial);
+    initial.center=()=>{
+      if(detail){
+        detailPitch=detailYaw=0;
+        detailRotor.style.transform='';
+      }
+      initial.u=initial.v=0;
+    };
+    window.mountThird?.(holo,initial);
   }
   if (!holoFrame && holoTilt.baseG !== null) {
 
@@ -1807,6 +1865,11 @@ function holoTick(now){
     state.glow += (glow - state.glow) * (glow > state.glow ? 1 : k);
     holoPaint(holo, state);
     state.edition?.(state.u, state.v);
+    if(state.third){
+      const visible=!state.detail || (Math.cos(detailYaw*Math.PI/180)*Math.cos(detailPitch*Math.PI/180)<0)===state.gesture.back;
+      if(visible)try{state.third(state.u,state.v,Math.min(.05,dt/1000))}
+      catch(e){state.third=null;console.error('Card effect',e)}
+    }
   }
   holoFrame = holoLive.size ? requestAnimationFrame(holoTick) : 0;
   if (!holoFrame) holoLast = 0;
