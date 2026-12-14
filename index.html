@@ -186,6 +186,9 @@ button{font:inherit;cursor:pointer}
 .ph-name{font-weight:700;font-size:1em}
 .ph-note{font-size:.62em;opacity:.85;background:rgba(0,0,0,.25);padding:.25em .7em;border-radius:999px;margin-top:.4em}
 
+.face .inscription{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+.face img[src*="v=edition-55"] ~ .holo{opacity:.55}
+.face img[src*="v=edition-24"] ~ .holo{opacity:.68}
 
 
 .face:has(> .holo){isolation:isolate}
@@ -712,6 +715,7 @@ button{font:inherit;cursor:pointer}
   <small id="sign"></small>
 </div>
 
+<script src="work/edition/effects.js?v=1"></script>
 <script>
 
 const CONFIG = {
@@ -1721,7 +1725,11 @@ const holoClamp = x => Math.max(-1.6, Math.min(1.6, x));
 
 function holoWake(holo, detail = false){
   if (!holo) return null;
-  if (!holoLive.has(holo)) holoLive.set(holo, {detail, push: [0, 0], sweep: null, u: 0, v: 0, glow: 0, paint: ''});
+  if (!holoLive.has(holo)) {
+    const initial = {detail, push:[0,0], sweep:null, u:0, v:0, glow:0, paint:''};
+    holoLive.set(holo, initial);
+    window.mountEdition?.(holo, initial);
+  }
   if (!holoFrame && holoTilt.baseG !== null) {
 
 
@@ -1796,6 +1804,7 @@ function holoTick(now){
     state.v += (holoClamp(v) - state.v) * k;
     state.glow += (glow - state.glow) * (glow > state.glow ? 1 : k);
     holoPaint(holo, state);
+    state.edition?.(state.u, state.v);
   }
   holoFrame = holoLive.size ? requestAnimationFrame(holoTick) : 0;
   if (!holoFrame) holoLast = 0;
@@ -1912,6 +1921,9 @@ CONFIG.packs.forEach((pack, packIndex) => {
     card.name = showOriginalFaces ? name : englishName;
     const version = frontVersions[slot] || 'crayon-19-sunset';
     card.img ??= `${folder}/block-layout.webp?v=${version}`;
+    if (['1-3','2-4','3-3','3-4','5-4','5-5'].includes(slot)) {
+      card.img = `work/cards/${slot}/block-layout.webp?v=edition-${slot.replace('-', '')}`;
+    }
     if (HOLO_KINDS[slot]) card.holo = HOLO_KINDS[slot];
     if (!card.photo) {
       card.photo = `work/actual-cards/${slot}.webp`;
