@@ -142,7 +142,8 @@ export async function secretCard(parent,ext){
     const tilt=Math.hypot(u,v);
 
 
-    draw(Math.round(80*ramp(.45,1,tilt))/80);
+
+    draw(Math.round(80*ramp(.45,.75,tilt)*(1-ramp(1,1.3,tilt)))/80);
     foil.setAttribute('gradientTransform','translate('+(u*245+v*160)+' 0)');
     rim.setAttribute('opacity',.27+.57*Math.min(1,tilt));
     stars.setAttribute('opacity',.9+.1*Math.cos(u*5+v*2));
