@@ -1831,7 +1831,9 @@ function holoTick(now){
     holoTilt.sg += (holoTilt.g - holoTilt.sg) * ks;
     holoTilt.sb += (holoTilt.b - holoTilt.sb) * ks;
     if (dt > 0) holoTilt.speed += (Math.hypot(holoTilt.sg - pg, holoTilt.sb - pb) / dt * 1000 - holoTilt.speed) * kv;
-    const k = holoTilt.speed < 4 ? 1 - Math.exp(-dt / 1800) : 0;
+
+
+    const k = holoTilt.speed < 4 ? 1 - Math.exp(-dt / 9000) : 0;
     holoTilt.baseG += (holoTilt.g - holoTilt.baseG) * k;
     holoTilt.baseB += (holoTilt.b - holoTilt.baseB) * k;
 
