@@ -605,6 +605,8 @@ button{font:inherit;cursor:pointer}
 .back-button:focus-visible{outline:1px solid currentColor;outline-offset:2px}
 .back-button svg{width:23px;height:23px}
 #backToCards{position:absolute;top:calc(env(safe-area-inset-top) + 20px);left:16px;z-index:1}
+
+#backToCards:focus,#backToCards:focus-visible{outline:none}
 #detailCard{
   position:relative;width:min(72vw,320px,calc((100dvh - 125px)*63/88));
   aspect-ratio:63/88;touch-action:none;cursor:grab;font-size:clamp(14px,4vw,22px);
