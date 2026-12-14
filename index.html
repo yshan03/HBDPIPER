@@ -1496,10 +1496,13 @@ const HOLO_SPARKLE = 'M0-1Q.15-.15 1 0Q.15.15 0 1Q-.15.15-1 0Q-.15-.15 0-1Z';
 
 
 
+const HOLO_KEEP_DATA = new Set(['--h-stars-jirachi', '--h-stars-salamence', '--h-etch', '--h-eye-stars']);
 function holoImage(name, svg){
   const root = document.documentElement.style;
   root.setProperty(name, `url("data:image/svg+xml,${encodeURIComponent(svg)}")`);
   if (location.protocol === 'file:') return;
+
+  if (HOLO_KEEP_DATA.has(name)) return;
   try {
     const address = URL.createObjectURL(new Blob([svg], {type: 'image/svg+xml'}));
     const probe = new Image();
