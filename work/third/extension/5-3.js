@@ -166,10 +166,12 @@ export async function mount(face,ctx){
   foil?.style.setProperty('--h-sh-body','linear-gradient(transparent,transparent)');
   const showPrize=await prize(face,ctx);
   let loose=false,departure=0,t=0,rest=false;
-  return (u,v,dt)=>{
+
+
+  return (u,v,dt,hu=u,hv=v)=>{
     t+=dt;
     const tilt=Math.hypot(u,v);
-    if(showPrize.revealed()||(rest&&!tilt)){showPrize.paint(dt,0,t,u,v);return}
+    if(showPrize.revealed()||(rest&&!tilt)){showPrize.paint(dt,0,t,hu,hv);return}
     if(tilt>.44)loose=true;
     if(tilt<.19)loose=false;
     departure=clamp(departure+(loose?1:-1)*dt*3.7);
@@ -188,6 +190,6 @@ export async function mount(face,ctx){
       pose(p.g,at(p.x,p.y)+' rotate('+(p.rot+p.a)+') scale('+p.s+')');
       attr(p.shade,{opacity:.24*departure,transform:at(-2*departure,4*departure)});
     }
-    showPrize.paint(dt,ramp(.07,.58,departure),t,u,v);
+    showPrize.paint(dt,ramp(.07,.58,departure),t,hu,hv);
   };
 }

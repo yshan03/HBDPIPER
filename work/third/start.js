@@ -12,7 +12,7 @@
     try{
 
 
-      const m=await import('./'+(back?'light':slots[id])+'/'+id+'.js?v=3');
+      const m=await import('./'+(back?'light':slots[id])+'/'+id+'.js?v=4');
       if(!holo.isConnected||holo.parentElement!==host)return;
 
 
