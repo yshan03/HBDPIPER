@@ -323,8 +323,8 @@ const id=uid(),base=await bitmap(url('2-2'+ext));
 
 ;
 recipes['2-4']=async function(face,img,ext){
-  const foil = face.querySelector('.holo');
-  if (foil) foil.style.opacity = '.68';
+
+
   const scuffs = document.createElement('div');
   const mask = 'url("' + url('wear.svg') + '") center/100% 100% no-repeat';
   Object.assign(scuffs.style, {
