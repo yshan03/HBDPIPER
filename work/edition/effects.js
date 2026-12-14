@@ -275,9 +275,12 @@ const id=uid(),base=await bitmap(url('2-2'+ext));
   for(const [dy,c,w] of [[1.35,'#fbffff',3.3],[0,'#505477',3.1],[-.9,'#adb3cc',1]])
     svg('path',{d:number,transform:'translate(0 '+dy+')',stroke:c,'stroke-width':w,fill:'none','stroke-linejoin':'round','stroke-linecap':'round'},silver);
   const flare=svg('path',{d:star,fill:'#fff'},holder);
+
+
+  let dir=1;
   const draw=(u,v=0)=>{
     const r=Math.min(1,Math.hypot(u,v));
-    const dir=u<0?-1:1;
+    if(u>.08) dir=1; else if(u<-.08) dir=-1;
     for(const {shine,spark,peak,a,h,r:radius} of lights){
       const offset=(r-(dir<0?1.06-peak:peak))/.155;
       const alpha=Math.exp(-offset*offset*1.65)*ramp(.02,.16,r);
