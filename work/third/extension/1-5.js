@@ -35,7 +35,19 @@ async function bitmaps(art,parts){
   let soft=canvasOf(sharp,W*1.5,H*1.5);
   soft=canvasOf(soft,W*.6,H*.6);
   soft=canvasOf(soft,W*1.5,H*1.5);
-  return Promise.all([sharp,soft,canvasOf(actor,W*5,H*5),canvasOf(shade,W*3,H*3)].map(address));
+
+
+  const big=canvasOf(actor,W*4,H*4);
+  for(const c of [sharp,soft,big]){
+    const g=c.getContext('2d');
+    g.globalCompositeOperation='multiply';
+    g.drawImage(shade,0,0,c.width,c.height);
+  }
+
+  const g=big.getContext('2d');
+  g.globalCompositeOperation='destination-in';
+  g.drawImage(actor,0,0,big.width,big.height);
+  return Promise.all([sharp,soft,big].map(address));
 }
 
 export async function mount(face,ctx){
@@ -49,15 +61,15 @@ export async function mount(face,ctx){
   }catch(e){
 
     prints=null;
-    hrefs=[parts.slice(1,7),null,parts.slice(7,20),[parts[20]]].map(nodes=>nodes&&piece(art,nodes,svg('svg',{})).getAttribute('href'));
+    hrefs=[parts.slice(1,7),null,parts.slice(7,20)].map(nodes=>nodes&&piece(art,nodes,svg('svg',{})).getAttribute('href'));
   }
   const print=href=>svg('image',{width:W,height:H,href},view);
   const fields=print(hrefs[0]);
   const haze=hrefs[1]?print(hrefs[1]):null;
   haze?.setAttribute('opacity',0);
   const actor=print(hrefs[2]);
-  print(hrefs[3]).style.mixBlendMode='multiply';
   layer.style.opacity=0;
+  layer.style.display='none';
   face.insertBefore(layer,face.querySelector('.holo'));
   let near=0;
   return (u,v,dt)=>{
@@ -66,6 +78,8 @@ export async function mount(face,ctx){
     near+=(goal-near)*(ctx.reduced?1:1-Math.exp(-seconds(dt)*8));
     if(Math.abs(goal-near)<.0005)near=goal;
     layer.style.opacity=ramp(0,.025,near);
+
+    layer.style.display=near>0?'':'none';
     const size=1+1.35*near;
     const bounce=ctx.reduced?0:Math.sin(near*Math.PI*3)*Math.sin(near*Math.PI)*6;
     actor.setAttribute('transform',`translate(${168+2*near} ${119-19*near-bounce}) scale(${size}) translate(-168 -119)`);

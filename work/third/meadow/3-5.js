@@ -10,7 +10,8 @@ export async function mount(face,ctx){
   const gradient=svg('radialGradient',{id:id+'glow'},defs);
   for(const [offset,color,alpha] of [[0,'#fffbc2',1],[.11,'#f7ff85',.9],[.28,'#c5fa60',.53],[.62,'#b3e85b',.18],[1,'#b5ec7c',0]])
     svg('stop',{offset,'stop-color':color,'stop-opacity':alpha},gradient);
-  layer.style.mixBlendMode='screen';
+
+
   const lights=svg('g',{},view);
   const swarm=[
     [72,66],[35,129],[52,51],[88,158],[143,33],[203,84],[248,52],[305,109],[290,168],[227,184],[77,121],[193,43],[321,65],[26,170],[132,175]

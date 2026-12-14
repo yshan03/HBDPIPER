@@ -291,7 +291,10 @@ const id=uid(),base=await bitmap(url('2-2'+ext));
     const spin=t<split? t/split : (t-split)/(1-split);
 
 
-    const over=ramp(.74,1,r), turned=over>=.5;
+
+
+    const raw=Math.hypot(u,v);
+    const over=ramp(.95,1.3,raw), turned=over>=.5;
     const away=turned?Math.sin((over-.5)*Math.PI):Math.cos(over*Math.PI);
     const sy=turned?.72*away:(t<split?.72*Math.cos(spin*Math.PI/2):Math.sin(spin*Math.PI/2))*away;
     const face=t<split||turned;
@@ -300,7 +303,7 @@ const id=uid(),base=await bitmap(url('2-2'+ext));
     disc.setAttribute('transform','scale(1 '+Math.max(.01,sy)+')');
     gold.setAttribute('opacity',face?1:0);
     silver.setAttribute('opacity',face?0:1);
-    const bright=ramp(.5,.78,r)*(1-ramp(.74,.87,r));
+    const bright=ramp(.5,.78,r)*(1-ramp(.95,1.12,raw));
     attr(metal,{x1:dir*.25*bright,x2:.8-dir*.25*bright});
     halo.setAttribute('opacity',bright*.4);
     flare.setAttribute('transform','translate('+(14*dir)+' -12) scale('+(.1*r+bright*.48)+')');
