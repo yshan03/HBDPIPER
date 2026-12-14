@@ -10,7 +10,9 @@
     if(!img||(!back&&!slots[id]))return;
     const ext=img.src.includes('.webp')?'webp':'svg';
     try{
-      const m=await import('./'+(back?'light':slots[id])+'/'+id+'.js');
+
+
+      const m=await import('./'+(back?'light':slots[id])+'/'+id+'.js?v=2');
       if(!holo.isConnected||holo.parentElement!==host)return;
 
 
