@@ -5,6 +5,7 @@ const ns = 'http://www.w3.org/2000/svg';
 
 
 const BAKED = true;
+export const baked = () => BAKED;
 let serial = 0;
 export const uid = () => 'mv' + (++serial) + '-';
 export const clamp = (x,min=0,max=1) => Math.max(min, Math.min(max,x));
