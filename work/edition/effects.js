@@ -278,8 +278,15 @@ const id=uid(),base=await bitmap(url('2-2'+ext));
 
 
   let dir=1;
+
+
+
+  let slow=0,clock=0;
   const draw=(u,v=0)=>{
-    const r=Math.min(1,Math.hypot(u,v));
+    const now=performance.now(),gap=Math.min(64,now-(clock||now));
+    clock=now;
+    slow+=(Math.hypot(u,v)-slow)*(gap?1-Math.exp(-gap/320):1);
+    const r=Math.min(1,slow);
     if(u>.08) dir=1; else if(u<-.08) dir=-1;
     for(const {shine,spark,peak,a,h,r:radius} of lights){
       const offset=(r-(dir<0?1.06-peak:peak))/.155;
@@ -293,7 +300,7 @@ const id=uid(),base=await bitmap(url('2-2'+ext));
 
 
 
-    const raw=Math.hypot(u,v);
+    const raw=slow;
     const over=ramp(.95,1.3,raw), turned=over>=.5;
     const away=turned?Math.sin((over-.5)*Math.PI):Math.cos(over*Math.PI);
     const sy=turned?.72*away:(t<split?.72*Math.cos(spin*Math.PI/2):Math.sin(spin*Math.PI/2))*away;

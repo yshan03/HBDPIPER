@@ -1,7 +1,7 @@
 
 
 import {read,svg,stage,data,clamp,ramp,uid,attr,at,pose,mix} from '../meadow/shared.js';
-import {secretCard} from './5-3-eye.js';
+import {secretCard} from './5-3-eye.js?v=3';
 import {install,piece} from '../paper/pieces.js';
 
 function glyph(node,art,view){

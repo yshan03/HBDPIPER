@@ -134,16 +134,25 @@ export async function secretCard(parent,ext){
   const draw=expression(q);
   const rim=q('rim'),foil=card.querySelector('#'+prefix+'foil'),stars=q('stars'),freckles=q('freckles'),glint=q('reflection');
   parent.append(card);
-  let last='';
+  let last='',lid=0,clock=0;
   function paint(u,v){
-    const key=u+','+v;
-    if(key===last)return;
-    last=key;
     const tilt=Math.hypot(u,v);
 
 
 
-    draw(Math.round(80*ramp(.45,.75,tilt)*(1-ramp(1,1.3,tilt)))/80);
+
+    const goal=ramp(.45,.75,tilt)*(1-ramp(1,1.3,tilt));
+    const now=performance.now(),dt=Math.min(64,now-(clock||now));
+    clock=now;
+    lid+=(goal-lid)*(1-Math.exp(-dt/(goal>lid?190:260)));
+    if(Math.abs(goal-lid)<.004)lid=goal;
+    const key=u+','+v+','+lid;
+    if(key===last)return;
+    last=key;
+
+
+
+    draw(Math.round(80*lid)/80);
     foil.setAttribute('gradientTransform','translate('+(u*245+v*160)+' 0)');
     rim.setAttribute('opacity',.27+.57*Math.min(1,tilt));
     stars.setAttribute('opacity',.9+.1*Math.cos(u*5+v*2));
