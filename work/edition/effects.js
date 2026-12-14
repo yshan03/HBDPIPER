@@ -1,6 +1,6 @@
 window.mountEdition = (()=>{
-// Original card files remain read-only. The static illustration is rasterized by the
-// browser once, with small animated pieces in a separate art-local coordinate space.
+
+
 const ns = 'http://www.w3.org/2000/svg';
 let serial = 0;
 const uid = () => 'mv' + (++serial) + '-';
@@ -94,7 +94,7 @@ function script(text,width){
   foil.setAttribute('viewBox','0 0 400 559');
   foil.classList.add('inscription');
   const tags=[['Happy',98,134,48,-90,26,36],['Bday',258,40,-28,90,26,32],['Piper',360,178,-8,90,23,30]];
-  // A vertical i has no bounding-box width. Use the pen's coordinate system for every stroke.
+
   foil.innerHTML=`<defs>
     <linearGradient id="wishGold" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="15"><stop stop-color="#fffdd5"/><stop offset=".58" stop-color="#ffe082"/><stop offset="1" stop-color="#fff3ae"/></linearGradient>
     <path id="glint" d="M0-5Q0 0 4 0Q0 0 0 5Q0 0-4 0Q0 0 0-5" fill="#fffad6"/>
@@ -141,11 +141,11 @@ const id=uid();
   svg('image',{href:sky.src,width:370,height:536},world);
   const sea=svg('g',{},world);
   svg('path',{d:'M-30 250Q90 246 190 247T400 243V640H-30Z',fill:paint('ocean')},sea);
-  // A tiny second lip on the far edge keeps the waterline visible beside the hull.
+
   svg('path',{d:'M-30 250Q90 246 190 247T400 243',fill:'none',stroke:'#9ad3ec','stroke-width':1.9,opacity:.85},sea);
   const ripples=svg('g',{},sea);
   ripples.innerHTML=meta.waves;
-  // Reflection broken up by the short waves below the lantern.
+
   const lantern=svg('g',{},sea);
   svg('ellipse',{rx:27,ry:110,cy:85,fill:paint('shine'),opacity:.57},lantern);
   const bars=Array.from({length:27},(_,i)=>{
@@ -154,7 +154,7 @@ const id=uid();
         'stroke-width':i%4===0?2.9:1.75,'stroke-linecap':'round'},lantern);
   });
   const fish=svg('g',{},world);
-  // The silhouette looks up towards the hanging sushi at local (21,232).
+
   const body=svg('g',{fill:'#0a1839',stroke:'#0d2244','stroke-linejoin':'round'},fish);
   svg('path',{d:'M-14 0C-11 -6 -6 -8 0 -7L8 -11 7 -5Q10 -4 15 -1L23 -8 21 0 23 8 15 1Q8 5 4 6L1 10 -2 7Q-10 6 -14 0Z'},body);
   svg('path',{d:'M-10 -3Q-3 -8 5 -5',stroke:'#5696b8',fill:'none','stroke-linecap':'round','stroke-width':1.4},body);
@@ -171,8 +171,8 @@ const id=uid();
     svg('circle',{cx:-.32*r,cy:-.36*r,r:r*.27,fill:'#fff'},g);
     return g;
   });
-  // Keep the border under the waves and the scene above them. Drawing paper
-  // over transparent pixels would turn its multiply filter into a white veil.
+
+
 
   front.alt=img.alt;
   front.style.cssText='position:absolute;inset:0;';
@@ -195,7 +195,7 @@ const id=uid();
       attr(bar,{transform:'translate('+x+' '+(i*7.45+Math.cos(phase)*1.6)+')',
         opacity:(.8+.18*Math.sin(phase))*(1-i/31)});
     });
-    // Keep the nose clear of the stern, and the tail above Quaking Fist.
+
     const x=23+lag*5+3*Math.sin(lagY*3)+5*(1-tilt);
     const y=Math.min(300,Math.max(level(x)+17,298+lagY*7-tilt*9));
     const rotation=Math.atan2(y-231,x-21)*180/Math.PI;
@@ -205,8 +205,8 @@ const id=uid();
       const targetY=Math.max(level(x)+3,238);
       attr(bubble,{cx:x+(21-x)*f+Math.sin(i*2+lagY*4)*3,cy:y+(targetY-y)*f-3,opacity:.6+tilt*.35});
     });
-    // Separate transparent foreground wave in the sealed lower part of the card.
-    // Its low side clears the text at rest and the raised side washes over it.
+
+
     const depth=ramp(.43,.98,tilt);
     surface.setAttribute('opacity',depth);
     if(depth===0) return;
@@ -260,7 +260,7 @@ const id=uid(),base=await bitmap(url('2-2'+ext));
   const disc=svg('g',{},axis);
   const original=art.querySelector('[id="art-coin"]').cloneNode(true);
   original.id=id+'gold'; defs.append(original);
-  // Preserve the drawing's own outline, highlight and foreshortening when face up.
+
   const gold=special[0];
   gold.setAttribute('transform','scale(2 '+(2/.72)+')');
   gold.querySelector('[fill="url(#art-coin)"]').setAttribute('fill','url(#'+id+'gold)');
@@ -270,7 +270,7 @@ const id=uid(),base=await bitmap(url('2-2'+ext));
   svg('circle',{r:18,fill:'url(#'+id+'silver)',stroke:'#655778','stroke-width':1.2},silver);
   svg('circle',{r:14.2,fill:'none',stroke:'#fff','stroke-width':1.1},silver);
   svg('circle',{r:15.9,fill:'none',stroke:'#596184','stroke-width':.85,'stroke-dasharray':'1 2.32'},silver);
-  // Chamfered numerals stay legible even if a mobile browser substitutes fonts.
+
   const number='M-10 -4L-6 -7V7M-9 7H-3 M9 -2C9 -9 1 -9 1 -3C1 2 6 3 9 -1Q8 4 3 7';
   for(const [dy,c,w] of [[1.35,'#fbffff',3.3],[0,'#505477',3.1],[-.9,'#adb3cc',1]])
     svg('path',{d:number,transform:'translate(0 '+dy+')',stroke:c,'stroke-width':w,fill:'none','stroke-linejoin':'round','stroke-linecap':'round'},silver);
@@ -338,8 +338,8 @@ const hands=meta.hands;
   });
   const balloon=svg('image',{href:head.src,x:166,y:-8,width:115,height:130},view);
   const foil=face.querySelector('.holo');
-  // The balloon lives above the moving foil. Remove only its old static mask,
-  // leaving the common birthday stamp cutout intact.
+
+
   if(foil){
     const oldMask=getComputedStyle(foil).getPropertyValue('--h-sh-body');
     if(oldMask.includes('%3Csvg x='))
@@ -361,7 +361,7 @@ const hands=meta.hands;
     const drag=(lagU-u)*13;
     const rise=ramp(.16,.97,Math.hypot(lagU,lagV));
     arms.forEach(({cord,heart},index)=>{
-      // Map the two collar anchors through the same transform as the body.
+
       const side=index?1:-1;
       const ax=(index?11:-7)*sx, ay=(index?53:54)*sy;
       const x=cx+ax*cos-ay*sin,y=cy+ax*sin+ay*cos;
