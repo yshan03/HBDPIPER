@@ -1863,6 +1863,11 @@ function holoTick(now){
     state.u += (holoClamp(u) - state.u) * k;
     state.v += (holoClamp(v) - state.v) * k;
     state.glow += (glow - state.glow) * (glow > state.glow ? 1 : k);
+
+    if (state.detail) {
+      const turn = x => Math.asin(Math.sin(x * Math.PI / 180)) * 180 / Math.PI;
+      state.deg = Math.hypot(tiltU * 20 + turn(detailYaw), tiltV * 20 - turn(detailPitch));
+    }
     holoPaint(holo, state);
     state.edition?.(state.u, state.v);
     if(state.third){
@@ -1900,7 +1905,19 @@ function holoPaint(holo, state){
   ];
   if (holo.classList.contains('c1-2')) {
 
-    values.push(['--memory', (.98 * holoStep(.15,.45,r) * (1 - .85*holoStep(1.3,1.6,r))).toFixed(3)]);
+
+
+
+    const deg = state.deg ?? r * 20;
+    const shown = state.detail ? holoStep(3,9,deg) * (1 - holoStep(26,32,deg)) : holoStep(.15,.45,r) * (1 - .85*holoStep(1.3,1.6,r));
+    if (shown >= .9) state.memoryOn = true;
+    if (deg < 2) state.memoryOn = false;
+    const goal = state.memoryOn && deg < 26 ? 1 : shown;
+    const now = performance.now(), gap = Math.min(64, now - (state.memoryAt ?? now));
+    state.memoryAt = now;
+    state.memory = (state.memory ?? 0) + (goal - (state.memory ?? 0)) * (1 - Math.exp(-gap / 110));
+    if (Math.abs(goal - state.memory) < .002) state.memory = goal;
+    values.push(['--memory', (.98 * state.memory).toFixed(3)]);
   } else if (holo.classList.contains('c3-1') || holo.classList.contains('counter-back')) {
     values.push(['--reach', (155*holoStep(.04,.83,r)).toFixed(1)+'%']);
   } else if (holo.classList.contains('c4-2')) {
