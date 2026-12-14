@@ -1801,7 +1801,7 @@ function holoWake(holo, detail = false){
   if (!holoFrame && holoTilt.baseG !== null) {
 
 
-    holoTilt.baseG = holoTilt.sg = holoTilt.g; holoTilt.baseB = holoTilt.sb = holoTilt.b; holoTilt.speed = 0;
+    holoTilt.baseG = holoTilt.fastG = holoTilt.sg = holoTilt.g; holoTilt.baseB = holoTilt.fastB = holoTilt.sb = holoTilt.b; holoTilt.speed = 0;
   }
   holoFrame ||= requestAnimationFrame(holoTick);
   return holoLive.get(holo);
@@ -1829,7 +1829,7 @@ function holoPush(holo, u, v){
 function holoTick(now){
   const dt = Math.min(64, now - (holoLast || now));
   holoLast = now;
-  let tiltU = 0, tiltV = 0;
+  let tiltU = 0, tiltV = 0, lightU = 0, lightV = 0;
   if (holoTilt.baseG !== null) {
 
 
@@ -1847,6 +1847,16 @@ function holoTick(now){
 
     tiltU = (holoTilt.g - holoTilt.baseG) / (20 * Math.max(.5, Math.abs(Math.cos(holoTilt.sb * Math.PI / 180))));
     tiltV = (holoTilt.b - holoTilt.baseB) / 20;
+
+
+
+
+    if (holoTilt.fastG == null) { holoTilt.fastG = holoTilt.baseG; holoTilt.fastB = holoTilt.baseB; }
+    const kf = 1 - Math.exp(-dt / 1800);
+    holoTilt.fastG += (holoTilt.g - holoTilt.fastG) * kf;
+    holoTilt.fastB += (holoTilt.b - holoTilt.fastB) * kf;
+    lightU = (holoTilt.g - holoTilt.fastG) / (20 * Math.max(.5, Math.abs(Math.cos(holoTilt.sb * Math.PI / 180))));
+    lightV = (holoTilt.b - holoTilt.fastB) / 20;
 
 
   }
@@ -1881,6 +1891,9 @@ function holoTick(now){
     state.v += (holoClamp(v) - state.v) * k;
     state.hu = (state.hu || 0) + (holoClamp(handU) - (state.hu || 0)) * k;
     state.hv = (state.hv || 0) + (holoClamp(handV) - (state.hv || 0)) * k;
+    const sweepU = u - handU - (state.still ? 0 : tiltU), sweepV = v - handV - (state.still ? 0 : tiltV);
+    state.lu = (state.lu || 0) + (holoClamp(handU + sweepU + (state.still ? 0 : lightU)) - (state.lu || 0)) * k;
+    state.lv = (state.lv || 0) + (holoClamp(handV + sweepV + (state.still ? 0 : lightV)) - (state.lv || 0)) * k;
     state.glow += (glow - state.glow) * (glow > state.glow ? 1 : k);
 
     if (state.detail) {
@@ -1900,8 +1913,11 @@ function holoTick(now){
 }
 
 function holoPaint(holo, state){
-  const {u, v, glow} = state;
+
+  const {glow} = state;
+  const u = state.lu ?? state.u, v = state.lv ?? state.v;
   const r = Math.hypot(u, v);
+  const eu = state.u, ev = state.v, er = Math.hypot(eu, ev);
 
 
 
@@ -1927,8 +1943,8 @@ function holoPaint(holo, state){
 
 
 
-    const deg = state.deg ?? r * 20;
-    const shown = state.detail ? holoStep(3,9,deg) * (1 - holoStep(26,32,deg)) : holoStep(.15,.45,r) * (1 - .85*holoStep(1.3,1.6,r));
+    const deg = state.deg ?? er * 20;
+    const shown = state.detail ? holoStep(3,9,deg) * (1 - holoStep(26,32,deg)) : holoStep(.15,.45,er) * (1 - .85*holoStep(1.3,1.6,er));
     if (shown >= .9) state.memoryOn = true;
     if (deg < 2) state.memoryOn = false;
     const goal = state.memoryOn && deg < 26 ? 1 : shown;
@@ -1938,11 +1954,11 @@ function holoPaint(holo, state){
     if (Math.abs(goal - state.memory) < .002) state.memory = goal;
     values.push(['--memory', (.98 * state.memory).toFixed(3)]);
   } else if (holo.classList.contains('c3-1') || holo.classList.contains('counter-back')) {
-    values.push(['--reach', (155*holoStep(.04,.83,r)).toFixed(1)+'%']);
+    values.push(['--reach', (155*holoStep(.04,.83,er)).toFixed(1)+'%']);
   } else if (holo.classList.contains('c4-2')) {
-    values.push(['--ghost', (.92*holoStep(.08,.45,r)).toFixed(3)],
-      ['--spiral', (.94*holoStep(.38,.89,r)).toFixed(3)],
-      ['--drift', (u*1.55).toFixed(2)+'%'], ['--curl', Math.max(-2.7,Math.min(2.7,u*3-v*2)).toFixed(2)+'deg']);
+    values.push(['--ghost', (.92*holoStep(.08,.45,er)).toFixed(3)],
+      ['--spiral', (.94*holoStep(.38,.89,er)).toFixed(3)],
+      ['--drift', (eu*1.55).toFixed(2)+'%'], ['--curl', Math.max(-2.7,Math.min(2.7,eu*3-ev*2)).toFixed(2)+'deg']);
   }
   const paint = values.map(value => value[1]).join();
   if (paint === state.paint) return;
