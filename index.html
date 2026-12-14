@@ -1243,7 +1243,7 @@ function openBinderCard(button, card, face){
   const detailHolo = $('#detailFace .holo');
   if (detailHolo) holoWake(detailHolo, true);
   const detailHint = $('#detailHint');
-  detailHint.textContent = matchMedia('(pointer: coarse)').matches ? 'Tilt or drag the card to see it shine.' : 'Drag the card to see it shine.';
+  detailHint.textContent = matchMedia('(pointer: coarse)').matches ? 'Drag or tilt the card to see it shine.' : 'Drag the card to see it shine.';
   detailHint.hidden = holoHintDone || !detailHolo;
   $('#detailBack').innerHTML = cardBackHTML(card);
   const backHolo = $('#detailBack .holo');
@@ -1846,7 +1846,7 @@ function holoTick(now){
     tiltU = (holoTilt.g - holoTilt.baseG) / (20 * Math.max(.5, Math.abs(Math.cos(holoTilt.sb * Math.PI / 180))));
     tiltV = (holoTilt.b - holoTilt.baseB) / 20;
 
-    if (!holoHintDone && Math.hypot(tiltU, tiltV) > .35 && document.getElementById('cardDetail')?.open) holoHintOff();
+
   }
   for (const [holo, state] of holoLive) {
     if (!holo.isConnected) { holoLive.delete(holo); continue; }
