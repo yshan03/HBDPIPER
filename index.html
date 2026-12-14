@@ -1496,13 +1496,10 @@ const HOLO_SPARKLE = 'M0-1Q.15-.15 1 0Q.15.15 0 1Q-.15.15-1 0Q-.15-.15 0-1Z';
 
 
 
-const HOLO_KEEP_DATA = new Set(['--h-stars-jirachi', '--h-stars-salamence', '--h-etch', '--h-eye-stars']);
 function holoImage(name, svg){
   const root = document.documentElement.style;
   root.setProperty(name, `url("data:image/svg+xml,${encodeURIComponent(svg)}")`);
   if (location.protocol === 'file:') return;
-
-  if (HOLO_KEEP_DATA.has(name)) return;
   try {
     const address = URL.createObjectURL(new Blob([svg], {type: 'image/svg+xml'}));
     const probe = new Image();
@@ -1808,11 +1805,17 @@ function holoTick(now){
 function holoPaint(holo, state){
   const {u, v, glow} = state;
   const r = Math.hypot(u, v);
+
+
+
+
+  const edge = holo.classList.contains('jirachi') || holo.classList.contains('salamence') || holo.classList.contains('energy');
+  const band = t => { const p = 50 + t * 42; return `${(edge ? Math.max(0, Math.min(100, p)) : p).toFixed(1)}%`; };
   const values = [
     ['--hx', `${(50 + u * 40).toFixed(1)}%`],
     ['--hy', `${(50 + v * 40).toFixed(1)}%`],
-    ['--bx', `${(50 + u * 42).toFixed(1)}%`],
-    ['--by', `${(50 + v * 42).toFixed(1)}%`],
+    ['--bx', band(u)],
+    ['--by', band(v)],
     ['--hp', Math.max(.06 + .64 * holoStep(.05, .7, r), .7 * glow).toFixed(3)],
     ['--hs', Math.max(.05 + .95 * holoStep(.03, .35, r) * (1 - .4 * holoStep(1, 1.6, r)), glow).toFixed(3)],
     ['--hg', Math.max(.7 * holoStep(.1, .85, r), .55 * glow).toFixed(3)],
