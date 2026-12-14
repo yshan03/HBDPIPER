@@ -276,6 +276,35 @@ button{font:inherit;cursor:pointer}
 .holo .h-glint{background:var(--h-white) calc(100% - var(--bx)) var(--by)/300% 300%;opacity:calc(var(--hp) * .8);
   -webkit-mask-image:var(--h-burst),var(--h-wink),var(--h-area);-webkit-mask-size:30.33% 26.66%,260% 260%,100% 100%;-webkit-mask-position:6.46% 4.57%,var(--bx) var(--by),0 0;-webkit-mask-repeat:repeat,repeat,no-repeat;-webkit-mask-composite:source-in;mask-image:var(--h-burst),var(--h-wink),var(--h-area);mask-size:30.33% 26.66%,260% 260%,100% 100%;mask-position:6.46% 4.57%,var(--bx) var(--by),0 0;mask-repeat:repeat,repeat,no-repeat;mask-composite:intersect}
 
+.spectral-rim .ring-light{
+  --center:calc(var(--rim-shift) + 52%);
+  --light:linear-gradient(var(--rim-axis),
+    transparent calc(var(--center) - 34%), #0009 calc(var(--center) - 18%),
+    #000 calc(var(--center) - 6%), #000 calc(var(--center) + 6%),
+    #0009 calc(var(--center) + 18%), transparent calc(var(--center) + 34%));
+  --layers:var(--h-wide-burst) 6.46% 4.57%/30.33% 26.66% repeat,
+    var(--light) 0 0/100% 100% no-repeat,var(--h-area) 0 0/100% 100% no-repeat;
+  -webkit-mask:var(--layers);-webkit-mask-composite:source-in;
+  mask:var(--layers);mask-composite:intersect;
+  background:linear-gradient(155deg,#7dfaff,#e2ffff 46%,#b3ffcd) 50% 16.97%/83.17% 36.93% no-repeat,
+    linear-gradient(var(--rim-axis),#d8faff,#fffde2 55%,#fff3a2);
+  mix-blend-mode:overlay;
+  opacity:calc(.68 + .32 * var(--hs));
+}
+
+.spectral-rim .ring-light.shine{
+  --light:linear-gradient(var(--rim-axis),transparent calc(var(--center) - 21%),
+    #000 var(--center),transparent calc(var(--center) + 21%));
+  mix-blend-mode:screen;
+  opacity:calc(.16 + .17 * var(--hs));
+}
+
+.spectral-rim :is(.h-mark,.h-spots){clip-path:inset(51% 20% 16%)}
+.spectral-rim .h-digits{clip-path:inset(68% 31% 20%)}
+.spectral-rim :is(.rim-grain,.h-rim-spots){
+  clip-path:polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,8% 6%,8% 94%,92% 94%,92% 6%,8% 6%);
+}
+
 
 
 .holo .h-spots{background:var(--h-dots-ink) 0 0/15.75% 11.27% repeat;mix-blend-mode:multiply;-webkit-mask:var(--h-mark-area) 0 0/100% 100% no-repeat;mask:var(--h-mark-area) 0 0/100% 100% no-repeat}
@@ -300,6 +329,34 @@ button{font:inherit;cursor:pointer}
   -webkit-mask-image:var(--h-gl-glints),var(--h-gl-cloud),var(--h-rim-area);-webkit-mask-size:27.5% 19.68%,30% 21.47%,100% 100%;-webkit-mask-position:9% 31%,calc(var(--bx) * 2.5) calc(var(--by) * 2.5),0 0;-webkit-mask-repeat:repeat,repeat,no-repeat;-webkit-mask-composite:source-in;mask-image:var(--h-gl-glints),var(--h-gl-cloud),var(--h-rim-area);mask-size:27.5% 19.68%,30% 21.47%,100% 100%;mask-position:9% 31%,calc(var(--bx) * 2.5) calc(var(--by) * 2.5),0 0;mask-repeat:repeat,repeat,no-repeat;mask-composite:intersect}
 .holo .h-rim-glint.b{background:#fff;opacity:calc(.6 + var(--hm) * .4);
   -webkit-mask-image:var(--h-gl-glints),var(--h-pk-band),var(--h-rim-area);-webkit-mask-size:27.5% 19.68%,250% 250%,100% 100%;-webkit-mask-position:58% 83%,var(--bx) var(--by),0 0;-webkit-mask-repeat:repeat,repeat,no-repeat;-webkit-mask-composite:source-in;mask-image:var(--h-gl-glints),var(--h-pk-band),var(--h-rim-area);mask-size:27.5% 19.68%,250% 250%,100% 100%;mask-position:58% 83%,var(--bx) var(--by),0 0;mask-repeat:repeat,repeat,no-repeat;mask-composite:intersect}
+
+.holo.spectral-rim{
+  --rim-axis:180deg;
+  --rim-shift:-17%;
+  --rim-spectrum:repeating-linear-gradient(var(--rim-axis),
+    #39287b55 var(--rim-shift), #555aff calc(var(--rim-shift) + 8%),
+    #00bcff calc(var(--rim-shift) + 18%), #00ffe0 calc(var(--rim-shift) + 30%),
+    #87ff42 calc(var(--rim-shift) + 41%), #fff329 calc(var(--rim-shift) + 52%),
+    #ff9612 calc(var(--rim-shift) + 64%), #ff3548 calc(var(--rim-shift) + 75%),
+    #ac35d999 calc(var(--rim-shift) + 86%), #39287b55 calc(var(--rim-shift) + 99%),
+    #39287b55 calc(var(--rim-shift) + 112%));
+}
+.spectral-rim .h-rim-spots{background:var(--h-scatter-ink) 0 0/40% 28.62% repeat,#505266}
+.spectral-rim .rim-grain{
+  background:var(--rim-spectrum);
+  -webkit-mask:var(--h-scatter) 0 0/40% 28.62% repeat,var(--h-rim-area) 0 0/100% 100% no-repeat;
+  -webkit-mask-composite:source-in;
+  mask:var(--h-scatter) 0 0/40% 28.62% repeat,var(--h-rim-area) 0 0/100% 100% no-repeat;
+  mask-composite:intersect;
+}
+
+.spectral-rim .rim-grain.spark{
+  mix-blend-mode:screen;
+  -webkit-mask:var(--h-scatter) 0 0/40% 28.62% repeat,var(--h-gl-cloud-fine) var(--bx) var(--by)/25% 17.89% repeat,var(--h-rim-area) 0 0/100% 100% no-repeat;
+  -webkit-mask-composite:source-in;
+  mask:var(--h-scatter) 0 0/40% 28.62% repeat,var(--h-gl-cloud-fine) var(--bx) var(--by)/25% 17.89% repeat,var(--h-rim-area) 0 0/100% 100% no-repeat;
+  mask-composite:intersect;
+}
 .holo.pikachu .h-wash{opacity:calc(var(--hw) * .6)}
 
 .holo.pikachu .h-wash,.holo.pikachu .h-glare{-webkit-mask:var(--h-card-area) 0 0/100% 100% no-repeat;mask:var(--h-card-area) 0 0/100% 100% no-repeat}
@@ -724,7 +781,7 @@ button{font:inherit;cursor:pointer}
 </div>
 
 <style>@font-face{font-family:PiperHand;src:url("work/card-plan/fonts/patrick-hand-latin.woff2") format("woff2");font-display:swap}</style>
-<script src="work/third/start.js?v=4"></script>
+<script src="work/third/start.js?v=5"></script>
 <script src="work/edition/effects.js?v=6"></script>
 <script>
 
@@ -1558,6 +1615,38 @@ const HOLO_SPARKLE = 'M0-1Q.15-.15 1 0Q.15.15 0 1Q-.15.15-1 0Q-.15-.15 0-1Z';
 
 
 
+
+
+const pikaTiles = new Map([
+  ['--h-wide-burst',[364,447]], ['--h-scatter',[480,480]], ['--h-scatter-ink',[480,480]],
+  ['--h-dots',[189,189]], ['--h-dots-ink',[189,189]], ['--h-gl-cloud-fine',[300,300]]
+]);
+let pikaTileStyle;
+function cachePikaTile(name, image){
+  const size = pikaTiles.get(name);
+  if (!size) return;
+  try {
+    const canvas = document.createElement('canvas');
+    [canvas.width, canvas.height] = size;
+    canvas.getContext('2d').drawImage(image, 0, 0, ...size);
+    canvas.toBlob(blob => {
+      if (!blob) return;
+      const url = URL.createObjectURL(blob);
+      const tile = new Image();
+      tile.onerror = () => URL.revokeObjectURL(url);
+      tile.onload = () => {
+        if (!pikaTileStyle) {
+          const style = document.createElement('style');
+          style.textContent = '.holo.spectral-rim {}';
+          document.head.append(style);
+          pikaTileStyle = style.sheet.cssRules[0].style;
+        }
+        pikaTileStyle.setProperty(name, `url("${url}")`);
+      };
+      tile.src = url;
+    });
+  } catch (_) {  }
+}
 function holoImage(name, svg){
   const root = document.documentElement.style;
   root.setProperty(name, `url("data:image/svg+xml,${encodeURIComponent(svg)}")`);
@@ -1565,7 +1654,10 @@ function holoImage(name, svg){
   try {
     const address = URL.createObjectURL(new Blob([svg], {type: 'image/svg+xml'}));
     const probe = new Image();
-    probe.onload = () => root.setProperty(name, `url("${address}")`);
+    probe.onload = () => {
+      root.setProperty(name, `url("${address}")`);
+      cachePikaTile(name, probe);
+    };
     probe.onerror = () => URL.revokeObjectURL(address);
     probe.src = address;
   } catch (_) {}
@@ -1606,6 +1698,20 @@ function holoBurst(cx, cy, count = 9){
   return rings;
 }
 
+
+function holoWideBurst(w, h){
+  const x = w / 2, y = h / 2, stroke = 4.2;
+  let rings = holoBurst(x, y, 0);
+  for (let i = 0; i < 8; i++) {
+    const t = i / 7;
+    const rx = 11.5 + (x - stroke / 2 - 11.5) * t;
+    const ry = rx + (y - x) * t * t;
+    const pieces = Math.round(Math.PI * (rx + ry) / 6);
+    rings += `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" pathLength="${pieces}" stroke-width="${stroke}" stroke-dasharray=".62 .38" stroke-dashoffset="${i % 2 ? .5 : 0}" stroke-opacity="${1 - i * .025}"/>`;
+  }
+  return rings;
+}
+
 function holoScatter(seed, size, count, paint){
   let s = seed;
   const rnd = () => (s = s * 16807 % 2147483647) / 2147483647;
@@ -1640,6 +1746,7 @@ function holoDots(seed, cols, pitch, paint, small = 1.55, grow = .6, shake = .9)
   const wrap = rings => `<g fill="none" stroke="#000">${rings}</g>`;
 
   holoImage('--h-burst', holoTile(121.33, 149, wrap(holoBurst(60.67, 74.5, 8))));
+  holoImage('--h-wide-burst', holoTile(121.33, 149, wrap(holoWideBurst(121.33, 149))));
   holoImage('--h-scatter', holoScatter(1214, 160, 1200));
 
   holoImage('--h-scatter-ink', holoScatter(1214, 160, 1200, 'fill="#393d4e" opacity=".4"'));
@@ -1751,7 +1858,7 @@ function paperHTML(card, side, content){
   return card.holo === HOLO_KINDS['5-2'] ? `<div class="torn-${side}">${content}</div>` : content;
 }
 function webFrontHTML(card, src, alt){
-  return paperHTML(card, 'front', `<img src="${src}" alt="${alt}">${holoHTML(card)}`);
+  return paperHTML(card, 'front', `<img src="${src}" alt="${alt}">${holoHTML(card, src)}`);
 }
 const backEffects = {
   [HOLO_KINDS['3-1']]: 'counter-back'
@@ -1762,9 +1869,18 @@ function webBackHTML(card){
     + `<div class="holo back-stars ${backEffects[card.holo] || ''}" aria-hidden="true"><i class="h-bs-glow"></i><i class="h-bs-color"></i><i class="h-bs-core"></i></div>`);
 }
 
-function holoHTML(card){
+function holoHTML(card, src = ''){
   if (!card.holo) return '';
-  if (card.holo === 'pikachu') return '<div class="holo pikachu" aria-hidden="true"><i class="h-emboss"></i><i class="h-rings"></i><i class="h-rings b"></i><i class="h-glint"></i><i class="h-spots"></i><i class="h-mark"></i><i class="h-mark w"></i><i class="h-digits"></i><i class="h-digits w"></i><i class="h-rim-spots"></i><i class="h-rim"></i><i class="h-rim c"></i><i class="h-rim-glint"></i><i class="h-rim-glint b"></i><i class="h-wash"></i><i class="h-glare"></i></div>';
+  if (card.holo === 'pikachu') {
+    const spectral = /cards\/[1-4]-5\//.test(src);
+    const rings = spectral
+      ? '<i class="ring-light"></i><i class="ring-light shine"></i>'
+      : '<i class="h-emboss"></i><i class="h-rings"></i><i class="h-rings b"></i><i class="h-glint"></i>';
+    const rim = spectral
+      ? '<i class="rim-grain"></i><i class="rim-grain spark"></i>'
+      : '<i class="h-rim"></i><i class="h-rim c"></i><i class="h-rim-glint"></i><i class="h-rim-glint b"></i>';
+    return `<div class="holo pikachu${spectral ? ' spectral-rim' : ''}" aria-hidden="true">${rings}<i class="h-spots"></i><i class="h-mark"></i><i class="h-mark w"></i><i class="h-digits"></i><i class="h-digits w"></i><i class="h-rim-spots"></i>${rim}<i class="h-wash"></i><i class="h-glare"></i></div>`;
+  }
   if (card.holo.startsWith('sheen')) return `<div class="holo ${card.holo}" aria-hidden="true"><i class="h-sh-rim"></i><i class="h-sh-color"></i><i class="h-sh-light"></i><i class="h-wash"></i><i class="h-glare"></i></div>`;
   if (card.holo === 'prism') return '<div class="holo prism" aria-hidden="true"><i class="h-pr-color"></i><i class="h-pr-light"></i><i class="h-pr-grain"></i><i class="h-pr-eyes"></i><i class="h-wash"></i><i class="h-glare"></i></div>';
   if (card.holo === 'glitter') return '<div class="holo glitter" aria-hidden="true"><i class="h-gl-shade"></i><i class="h-gl-tint"></i><i class="h-gl-dim"></i><i class="h-gl-rim"></i><i class="h-gl-rim c"></i><i class="h-gl-glint"></i><i class="h-gl-glint b"></i><i class="h-gl-stars"></i><i class="h-gl-art"></i><i class="h-gl-art b"></i><i class="h-gl-stars art"></i><i class="h-wash"></i><i class="h-glare"></i></div>';
@@ -1936,7 +2052,10 @@ function holoPaint(holo, state){
     ['--he', Math.max(.85 * holoStep(.1, .6, r), .6 * glow).toFixed(3)],
     ['--he-hue', `${Math.max(-20, Math.min(85, 30 + u * 55 + v * 35)).toFixed(0)}deg`]
   ];
-  if (holo.classList.contains('c1-2')) {
+  if (holo.classList.contains('spectral-rim')) {
+    values.push(['--rim-axis', (180 + 32 * Math.tanh(u)).toFixed(2) + 'deg'],
+      ['--rim-shift', (-17 + 74 * v + 12 * u).toFixed(2) + '%']);
+  } else if (holo.classList.contains('c1-2')) {
 
 
 
